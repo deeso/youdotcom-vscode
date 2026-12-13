@@ -1,0 +1,172 @@
+{
+  "name": "youdotcom-inference-router",
+  "displayName": "You.com Inference Router",
+  "description": "Use You.com Inference Router's open-weight models (Kimi, GLM, DeepSeek, Qwen and more) in VS Code Chat, with optional built-in web search.",
+  "version": "0.1.0",
+  "publisher": "deeso",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deeso/youdotcom-vscode"
+  },
+  "engines": {
+    "vscode": "^1.104.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "you.com",
+    "llm",
+    "open-weight",
+    "byok",
+    "chat",
+    "kimi",
+    "deepseek",
+    "qwen"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "youdotcom",
+        "displayName": "You.com",
+        "managementCommand": "youdotcom.manage"
+      }
+    ],
+    "commands": [
+      {
+        "command": "youdotcom.manage",
+        "title": "Manage You.com Inference Router",
+        "category": "You.com"
+      },
+      {
+        "command": "youdotcom.setApiKey",
+        "title": "Set API Key",
+        "category": "You.com"
+      },
+      {
+        "command": "youdotcom.clearApiKey",
+        "title": "Remove API Key",
+        "category": "You.com"
+      },
+      {
+        "command": "youdotcom.refreshModels",
+        "title": "Refresh Model List",
+        "category": "You.com"
+      },
+      {
+        "command": "youdotcom.showLog",
+        "title": "Show Log",
+        "category": "You.com"
+      }
+    ],
+    "configuration": {
+      "title": "You.com Inference Router",
+      "properties": {
+        "youdotcom.baseUrl": {
+          "type": "string",
+          "default": "https://api.you.com",
+          "description": "Base URL of the You.com API. Change only for a proxy or gateway."
+        },
+        "youdotcom.webSearch.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Let the router run You.com web searches (and fetch pages) server-side while answering. Adds a **Sources** list to answers. Web searches may be billed separately."
+        },
+        "youdotcom.webSearch.count": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Results per web search (1-20)."
+        },
+        "youdotcom.webSearch.freshness": {
+          "type": "string",
+          "default": "",
+          "enum": [
+            "",
+            "day",
+            "week",
+            "month",
+            "year"
+          ],
+          "enumDescriptions": [
+            "Any time",
+            "Past day",
+            "Past week",
+            "Past month",
+            "Past year"
+          ],
+          "description": "Limit web results by age."
+        },
+        "youdotcom.webSearch.includeDomains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Only search these domains (for example docs.python.org). Leave empty for the whole web."
+        },
+        "youdotcom.webSearch.extractPages": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also allow the model to fetch full pages (up to 5 URLs per call) when web search is enabled."
+        },
+        "youdotcom.webSearch.showSources": {
+          "type": "boolean",
+          "default": true,
+          "description": "Append a numbered Sources list to answers that used web search."
+        },
+        "youdotcom.reasoningEffort": {
+          "type": "string",
+          "default": "",
+          "enum": [
+            "",
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Reasoning effort for models that support it. Empty uses the model's default."
+        },
+        "youdotcom.temperature": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Sampling temperature. Leave empty to use the model's default."
+        },
+        "youdotcom.defaultMaxInputTokens": {
+          "type": "number",
+          "default": 128000,
+          "description": "Context size to assume when the router doesn't publish one for a model."
+        },
+        "youdotcom.defaultMaxOutputTokens": {
+          "type": "number",
+          "default": 8192,
+          "description": "Output limit to assume when the router doesn't publish one for a model."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p . --noEmit && esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=dist/extension.js --sourcemap",
+    "watch": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=dist/extension.js --sourcemap --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test out-test/test/*.test.js",
+    "package": "npm run compile && vsce package",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.104.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
